@@ -1,0 +1,53 @@
+{
+  "name": "@farryq/ragcheck",
+  "version": "0.1.0",
+  "description": "Zero-dependency local RAG chunking, BM25 Recall@K/MRR retrieval quality & citation faithfulness auditor — catch broken code-fence splits, near-duplicate chunks, retrieval regressions & fabricated citations in CI.",
+  "type": "module",
+  "license": "MIT",
+  "author": "farryq",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/farryq/ragcheck.git"
+  },
+  "homepage": "https://github.com/farryq/ragcheck#readme",
+  "bugs": {
+    "url": "https://github.com/farryq/ragcheck/issues"
+  },
+  "keywords": [
+    "rag",
+    "retrieval",
+    "bm25",
+    "chunking",
+    "evals",
+    "citations",
+    "hallucination",
+    "llm",
+    "ai-agents",
+    "cli"
+  ],
+  "bin": {
+    "ragcheck": "dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.4"
+  }
+}
