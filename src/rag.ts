@@ -105,7 +105,7 @@ export function auditChunks(
         fix: "Split chunks at 250–600 tokens with semantic boundaries.",
       });
     }
-    const fenceCount = (trimmed.match(/```/g) ?? []).length;
+    const fenceCount = (trimmed.match(/^\s*```/gm) ?? []).length;
     if (fenceCount % 2 === 1) {
       findings.push({
         chunkId: c.id,
