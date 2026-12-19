@@ -1,6 +1,6 @@
 {
   "name": "@farryq/ragcheck",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Zero-dependency local RAG chunking, BM25 Recall@K/MRR retrieval quality & citation faithfulness auditor — catch broken code-fence splits, near-duplicate chunks, retrieval regressions & fabricated citations in CI.",
   "type": "module",
   "license": "MIT",

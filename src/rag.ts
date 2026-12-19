@@ -290,3 +290,29 @@ export function renderTerminal(report: RagReport): string {
   }
   return lines.join("\n");
 }
+
+export function renderMarkdown(report: RagReport): string {
+  const lines = [
+    `### 🔎 ragcheck Evaluation — **${report.healthScore}/100 (Grade ${report.grade})**`,
+    "",
+    `Chunks: **${report.chunkCount}** (avg **${report.avgTokensPerChunk}** tok) · Issues: **${report.findings.length}**`,
+    "",
+  ];
+  if (report.retrieval) {
+    lines.push(
+      `| Metric | Score |`,
+      `| :--- | ---: |`,
+      `| **Recall@${report.retrieval.k}** | ${(report.retrieval.recallAtK * 100).toFixed(1)}% |`,
+      `| **MRR** | ${report.retrieval.mrr.toFixed(3)} |`,
+      `| **Hit Rate** | ${(report.retrieval.hitRate * 100).toFixed(1)}% |`,
+      ""
+    );
+  }
+  if (report.findings.length > 0) {
+    lines.push("| Severity | Rule | Chunk | Issue |", "| :---: | :--- | :--- | :--- |");
+    for (const f of report.findings) {
+      lines.push(`| \`${f.severity.toUpperCase()}\` | \`${f.rule}\` | \`${f.chunkId}\` | ${f.message} |`);
+    }
+  }
+  return lines.join("\n");
+}

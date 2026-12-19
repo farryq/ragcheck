@@ -1,6 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
-import { buildDemoRagData, buildRagReport, loadJsonlFile, renderTerminal, type EvalQuery, type RagChunk } from "./rag.js";
+import {
+  buildDemoRagData,
+  buildRagReport,
+  loadJsonlFile,
+  renderMarkdown,
+  renderTerminal,
+  verifyCitations,
+  type EvalQuery,
+  type RagChunk,
+} from "./rag.js";
 import { rechunkMarkdown } from "./rechunk.js";
 import { renderHtmlReport } from "./html.js";
 
@@ -52,12 +61,13 @@ function runRechunk(args: string[]): void {
 function main(): void {
   const args = process.argv.slice(2);
   if (args.includes("-h") || args.includes("--help")) {
-    console.log(`ragcheck v0.2.0 — Local RAG chunking, BM25 Recall@K/MRR & citation faithfulness auditor
+    console.log(`ragcheck v0.3.0 — Local RAG chunking, BM25 Recall@K/MRR & citation faithfulness auditor
 
 Usage:
-  ragcheck <chunks.jsonl> [--eval <qa.jsonl>] [--k 5] [--min-recall 0.8] [--min-score 75] [--json] [--html <report.html>] [--out <file>]
+  ragcheck <chunks.jsonl> [--eval <qa.jsonl>] [--k 5] [--min-recall 0.8] [--min-score 75] [--markdown] [--json] [--html <report.html>] [--out <file>]
   ragcheck rechunk <file.md> [--max-tokens 400] [--min-tokens 30] [--no-breadcrumb] [--json] [--out <chunks.jsonl>]
-  ragcheck --demo [--json] [--html <report.html>]`);
+  ragcheck citations <answer.txt> --chunks <chunks.jsonl> [--ci] [--json]
+  ragcheck --demo [--markdown] [--json] [--html <report.html>]`);
     return;
   }
 
@@ -65,6 +75,34 @@ Usage:
     runRechunk(args.slice(1));
     return;
   }
+
+  if (args[0] === "citations") {
+    const rest = args.slice(1);
+    const chunksFile = argVal(rest, "--chunks");
+    const answerFile = rest.find((a, i) => !a.startsWith("-") && rest[i - 1] !== "--chunks");
+    if (!answerFile || !chunksFile) {
+      console.error("Error: provide <answer.txt> and --chunks <chunks.jsonl>");
+      process.exitCode = 2;
+      return;
+    }
+    const answerText = fs.readFileSync(path.resolve(answerFile), "utf8");
+    const chunks = loadJsonlFile<RagChunk>(path.resolve(chunksFile));
+    const result = verifyCitations(answerText, chunks.map((c) => c.id));
+    if (rest.includes("--json")) {
+      console.log(JSON.stringify(result, null, 2));
+    } else {
+      console.log(
+        `ragcheck citations — ${result.faithful ? "FAITHFUL" : "FABRICATED CITATIONS"} | ${result.validCitations.length}/${result.citedIds.length} valid`
+      );
+      if (result.fabricatedCitations.length > 0) {
+        console.log(`  Fabricated: ${result.fabricatedCitations.join(", ")}`);
+      }
+    }
+    if (rest.includes("--ci") && !result.faithful) process.exitCode = 1;
+    return;
+  }
+
+  const isMarkdown = args.includes("--markdown");
 
   const isDemo = args.includes("--demo");
   const isJson = args.includes("--json");
@@ -93,7 +131,7 @@ Usage:
       };
 
   const report = buildRagReport(data.chunks, data.qa, k);
-  const rendered = isJson ? JSON.stringify(report, null, 2) : renderTerminal(report);
+  const rendered = isJson ? JSON.stringify(report, null, 2) : isMarkdown ? renderMarkdown(report) : renderTerminal(report);
 
   if (htmlPath) {
     const dest = path.resolve(htmlPath);
