@@ -48,6 +48,15 @@ const citationCheck = verifyCitations("Tokens expire in 15m [chunk_1] [fake_99].
 const html = renderHtmlReport(report);
 ```
 
+## GitHub Actions
+
+```yaml
+- uses: farryq/ragcheck@v0.4.0
+  with:
+    target: chunks.jsonl
+    markdown-summary: "true"
+```
+
 ## License
 
 MIT © farryq

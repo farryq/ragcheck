@@ -1,0 +1,26 @@
+name: "ragcheck RAG Chunk & Retrieval Auditor"
+description: "Audit RAG document chunks, Markdown code-fence/table integrity & BM25 retrieval metrics in CI."
+author: "farryq"
+branding:
+  icon: "search"
+  color: "purple"
+inputs:
+  target:
+    description: "Markdown file or chunks JSONL to audit"
+    required: true
+  markdown-summary:
+    description: "Append Markdown audit report to GITHUB_STEP_SUMMARY"
+    required: false
+    default: "true"
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+    - shell: bash
+      run: |
+        if [ "${{ inputs.markdown-summary }}" = "true" ]; then
+          npx -y @farryq/ragcheck@0.4.0 "${{ inputs.target }}" --markdown >> "$GITHUB_STEP_SUMMARY"
+        fi
+        npx -y @farryq/ragcheck@0.4.0 "${{ inputs.target }}" --min-score 80
